@@ -335,6 +335,10 @@ function netTick(dt){
   if(Array.isArray(pr.B))for(const st of pr.B.slice(0,MAXB))applyBall(st);
 }
 const PFX='tbdodge-v1-';
+/* ▼▼▼ 중계(TURN) 서버 설정 — metered.ca 대시보드의 ICE Servers Array를 아래 [ ] 안에 붙여 넣으세요 ▼▼▼ */
+const ICE_SERVERS = [];
+/* ▲▲▲ 여기까지 ▲▲▲ */
+const PEER_OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}].concat(Array.isArray(ICE_SERVERS)?ICE_SERVERS:[])}};
 function hookConn(c){
   net.conn=c;
   c.on('open',()=>{if(net&&net.conn===c){$('lst').textContent='연결됐어요! 곧 시작해요…';netSend()}});
@@ -346,7 +350,7 @@ function joinNet(code,me){
   if(typeof Peer!=='function'){$('nnote').textContent='온라인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
   menu.hidden=true;over.hidden=true;lobby.hidden=false;
   $('lcode').textContent=code.toUpperCase();$('lst').textContent='서버에 연결 중…';
-  const peer=me===0?new Peer(PFX+code):new Peer();
+  const peer=me===0?new Peer(PFX+code,PEER_OPT):new Peer(PEER_OPT);
   net={peer,conn:null,remote:null,seen:null,lastRx:0,sendT:0,me,op:1-me,code,had:false,pi:1,piT:performance.now(),po:0,rtt:120};
   const mine=net;
   mode='net';score=[0,0];game=0;rd=0;rSeq=0;myR=null;myBalls={};rally=0;placeAll();balls=[];state='lobby';
@@ -354,7 +358,7 @@ function joinNet(code,me){
     if(net!==mine)return;
     if(me===0){$('lst').textContent='친구에게 이 코드를 알려주세요. 친구가 들어오면 바로 시작해요. 기다리는 동안 움직여 볼 수 있어요.'}
     else{$('lst').textContent='방에 들어가는 중…';hookConn(peer.connect(PFX+code,{reliable:true}));
-      setTimeout(()=>{if(net===mine&&!mine.had)$('lst').textContent='아직 연결이 안 됐어요. 코드를 확인하거나, 회사·학교 네트워크라면 다른 네트워크(핫스팟 등)로 시도해 보세요.'},10000)}
+      setTimeout(()=>{if(net===mine&&!mine.had)$('lst').textContent=(ICE_SERVERS.length?'아직 연결이 안 됐어요. 코드를 확인하고, 중계 서버 설정(ICE_SERVERS)이 맞는지 확인해 주세요.':'직접 연결이 막힌 네트워크예요. 중계 서버(ICE_SERVERS)를 설정해야 연결돼요.')},15000)}
   });
   peer.on('connection',c=>{
     if(net!==mine||me!==0){c.close();return}
