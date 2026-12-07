@@ -88,7 +88,7 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;borde
   <div class="keys">
     <div class="k"><b style="color:var(--blue)">블루 (왼쪽)</b>이동 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 던지기/반격 <kbd>Space</kbd><br>CPU·온라인에선 방향키·<kbd>Enter</kbd>도 사용 가능</div>
     <div class="k"><b style="color:var(--red)">레드 (오른쪽)</b>이동 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> · 던지기/반격 <kbd>Enter</kbd><br>공을 든 채 위/아래를 누르고 던지면 각도 조절</div>
-    <div class="k"><b>온라인</b>방장이 1:1 또는 2:2 방을 만들고 코드를 알려주면, 친구들이 같은 주소에서 코드로 참가해요. 인원이 다 모이면 자동 시작. 온라인에선 각자 WASD/방향키 + Space/Enter. <kbd>Esc</kbd> 메뉴</div>
+    <div class="k"><b>온라인</b>방장이 1:1 또는 2:2 방을 만들고 코드를 알려주면, 친구들이 같은 주소에서 코드로 참가해요. 인원이 다 모이면 자동 시작. 온라인에선 각자 WASD/방향키 + Space/Enter. 키보드 전용이라 휴대폰으로는 플레이할 수 없어요. 게임 중 누가 나가도 남은 사람끼리 계속해요. <kbd>Esc</kbd> 메뉴</div>
     <div class="k"><b>정타 · 필살 유도탄</b>공을 내 정면(머리 위 아래가 아닌 몸 한가운데 높이)에서 받아치면 <b style="display:inline;color:#c9a000">정타</b> — 머리 위 노란 게이지 1칸. 위·아래로 비껴 치면 안 차요. 5칸 다 차면(보라색으로 빛남) 다음 반격이나 던지기가 <b style="display:inline;color:#a84ee0">필살 유도탄</b>: 아주 빠르게 가장 가까운 상대를 1.6초간 쫓아가요. 벽에 맞거나 받아치면 유도가 풀려요.</div>
     <div class="k"><b>2:2 규칙</b>블루1·블루2 vs 레드1·레드2. <b style="display:inline;color:#e5484d">팀킬 있음</b> — 같은 편 공에 맞아도 아웃. 아웃되면 20초 뒤 부활(부활 직후 1.5초 무적). 한 팀 두 명이 동시에 아웃 상태가 되면 상대 팀 1점. 5점 선승. 4명이 안 모여도 방장이 [지금 시작]을 누르면 1:2, 1:1로도 시작할 수 있어요.</div>
     <div class="k"><b>회피 패널티</b>링 안에 들어온 공을 반격하지 않고 흘려보내면 <b style="display:inline;color:#e5484d">회피</b> — 이동속도 15% 감소(최대 4번, 최저 40%, 발밑 빨간 점). 반격하면 15% 회복, PERFECT면 완전 회복. 헛스윙하면 0.45초 반격 불가.</div>
@@ -377,13 +377,29 @@ function myPkt(){
   return{t:'st',i:net.me,rd,x:Math.round(me.x),y:Math.round(me.y),cd:Math.round(me.cd*100)/100,fl:Math.round(me.flash*100)/100,dg:me.dg,en:Math.round(me.en),al:me.alive?1:0,sg:me.sg,rT:Math.ceil(me.rT),
     R:myR&&t-myR.t<2000?myR:null,B:Object.values(myBalls).filter(x=>t-x.t<2000),pi:net.pi};
 }
+let ticker=null;
+function startTicker(){if(ticker)return;try{ticker=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),50)'],{type:'text/javascript'})));ticker.onmessage=()=>{if(net&&net.me>=0)netSend()};ticker.onerror=()=>{try{ticker.terminate()}catch(e){}ticker=null}}catch(e){ticker=null}}
+function stopTicker(){if(ticker){try{ticker.terminate()}catch(e){}ticker=null}}
 function netSend(){
   if(!net||net.me<0)return;
   const pk=myPkt();
   if(net.me===0){
-    net.S[0]=pk;const po=net.S.map(s=>s?s.pi:0),all={t:'all',S:net.S,po,n:NP,c:net.conns.filter(Boolean).length+1};
+    net.S[0]=pk;const po=net.S.map(s=>s?s.pi:0),all={t:'all',S:net.S,po,n:NP,c:net.conns.filter(Boolean).length+1,ab:net.absent||[]};
     for(const c of net.conns)if(c&&c.open)try{c.send(all)}catch(e){}
   }else if(net.conn&&net.conn.open){try{net.conn.send(pk)}catch(e){}}
+}
+function slotName(s){return TN[s%2]+(NP===4?(s<2?'1':'2'):'')}
+function dropPlayer(s,why){
+  if(!net||net.me!==0)return;
+  const c=net.conns[s];net.conns[s]=null;net.S[s]=null;try{c&&c.close()}catch(e){}
+  if(!net.absent)net.absent=[];if(!net.absent.includes(s))net.absent.push(s);
+  const q=P[s];if(q){q.absent=true;q.alive=false}
+  texts.push({x:W/2,y:H/2-60,t:slotName(s)+' 연결 끊김 ('+why+')',c:'#ffb3a6',life:2.2,s:26});
+  for(const t of[0,1])if(!P.some(x=>x.side===t&&!x.absent)){
+    const m=(P[net.me].side===t?'우리':'상대')+' 팀이 모두 나가서 게임이 끝났어요.';
+    for(const cc of net.conns)if(cc&&cc.open)try{cc.send({t:'bye',m:(t===0?'블루':'레드')+'팀이 모두 나가서 게임이 끝났어요.'})}catch(e){}
+    setTimeout(()=>leaveNet(m),300);return}
+  netSend();
 }
 function canStart(){if(!net||net.me!==0||net.started)return false;const pres=[0];for(let s=1;s<NP;s++)if(net.conns[s]&&net.S[s])pres.push(s);return pres.some(s=>s%2===0)&&pres.some(s=>s%2===1)}
 function hostStart(){
@@ -406,16 +422,16 @@ function lobbyText(){
 }
 function netTick(dt){
   if(net.me<0)return;
-  net.sendT-=dt;if(net.sendT<=0){net.sendT=1/20;netSend()}
+  if(!ticker){net.sendT-=dt;if(net.sendT<=0){net.sendT=1/20;netSend()}}
   const t=now();
   if(net.me===0){
-    for(let s=1;s<NP;s++)if(net.conns[s]&&net.started&&t-(net.lastRx[s]||t)>6000){leaveNet('참가자와 연결이 끊겼어요.');return}
+    for(let s=1;s<NP;s++)if(net.conns[s]&&net.started&&t-(net.lastRx[s]||t)>12000){dropPlayer(s,'응답 없음');if(!net)return}
     if(!net.started&&state==='lobby'){
       let ok=true;for(let s=1;s<NP;s++)if(!net.conns[s]||!net.S[s])ok=false;
       if(ok)hostStart();
     }
   }else{
-    if(net.started&&t-net.lastRx>6000){leaveNet('방장과 연결이 끊겼어요.');return}
+    if(net.started&&t-net.lastRx>12000){leaveNet('방장과 연결이 끊겼어요.');return}
     if(net.po&&net.po[net.me]===net.pi){net.rtt=net.rtt*.7+(t-net.piT)*.3;net.pi++;net.piT=t}
   }
   const S=net.S;
@@ -444,12 +460,14 @@ function hookGuestSide(c){
     net.lastRx=now();
     if(d.t==='hello'){const n=d.n===4?4:2,i=cl(num(d.i,1)|0,1,n-1);net.me=i;setupPlayers(n);state='lobby';lobbyText();netSend()}
     else if(d.t==='full'){leaveNet('방이 가득 찼어요.')}
+    else if(d.t==='bye'){leaveNet(typeof d.m==='string'?d.m.slice(0,60):'게임이 끝났어요.')}
     else if(d.t==='all'&&Array.isArray(d.S)){net.S=d.S.slice(0,NP);net.po=Array.isArray(d.po)?d.po:null;net.cnt=num(d.c,1);
       if(!net.started&&net.S[0]&&net.S[0].R){net.started=true;lobby.hidden=true}
+      if(net.started&&Array.isArray(d.ab)){const ab=d.ab.map(x=>num(x,-1)|0);for(const q of P){if(q.idx===net.me||q.absent||!ab.includes(q.idx))continue;q.absent=true;q.alive=false;texts.push({x:W/2,y:H/2-60,t:slotName(q.idx)+' 연결 끊김',c:'#ffb3a6',life:2.2,s:26})}}
       if(!net.started)lobbyText()}
   });
   c.on('close',()=>{if(net&&net.conn===c)leaveNet('방장과 연결이 끊겼어요.')});
-  c.on('error',()=>{if(net&&net.conn===c)leaveNet('연결 오류가 났어요. 다시 시도해 주세요.')});
+  c.on('error',()=>{if(net&&net.conn===c&&!c.open)leaveNet('연결 오류가 났어요. 다시 시도해 주세요.')});
 }
 function hookHostSide(c){
   c.on('open',()=>{
@@ -460,7 +478,7 @@ function hookHostSide(c){
     c.send({t:'hello',i:s,n:NP});lobbyText();
     c.on('data',d=>{if(!net||net.conns[s]!==c||!d||typeof d!=='object'||d.t!=='st')return;d.i=s;const first=!net.S[s];net.S[s]=d;net.lastRx[s]=now();if(first&&!net.started)lobbyText()});
     c.on('close',()=>{if(!net||net.conns[s]!==c)return;
-      if(net.started)leaveNet(TN[s%2]+(NP===4?(s<2?'1':'2'):'')+' 참가자가 나갔어요.');
+      if(net.started)dropPlayer(s,'나감');
       else{net.conns[s]=null;net.S[s]=null;lobbyText()}});
   });
 }
@@ -474,7 +492,7 @@ function startNet(code,host,n){
   $('lcode').textContent=code.toUpperCase();$('lst').textContent='서버에 연결 중…';
   const peer=host===0?new Peer(PFX+code,PEER_OPT):new Peer(PEER_OPT);
   net={peer,conn:null,conns:[],S:[],lastRx:host===0?[]:0,sendT:0,me:host===0?0:-1,code,started:false,pi:1,piT:now(),po:null,rtt:150,cnt:1};
-  const mineNet=net;
+  const mineNet=net;startTicker();
   mode='net';score=[0,0];game=0;rd=0;rSeq=0;myR=null;myBalls={};rally=0;balls=[];
   setupPlayers(host===0?n:2);state='lobby';
   peer.on('open',()=>{
@@ -487,11 +505,13 @@ function startNet(code,host,n){
   peer.on('error',e=>{
     if(net!==mineNet)return;const t=e&&e.type;
     const msg=t==='unavailable-id'?'이미 쓰이는 코드예요. 나가기 후 방을 다시 만들어 주세요.':t==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.':t==='network'||t==='server-error'||t==='socket-error'?'연결 서버에 접속하지 못했어요. 잠시 후 다시 시도해 주세요.':'연결 오류 ('+(t||'unknown')+')';
-    if(mineNet.started)leaveNet(msg);else $('lst').textContent=msg;
+    if(mineNet.started){if(t==='network'||t==='server-error'||t==='socket-error'||t==='socket-closed'||t==='disconnected'){try{peer.reconnect()}catch(e){}return}leaveNet(msg)}
+    else $('lst').textContent=msg;
   });
+  peer.on('disconnected',()=>{if(net===mineNet&&!peer.destroyed)setTimeout(()=>{try{if(net===mineNet&&peer.disconnected&&!peer.destroyed)peer.reconnect()}catch(e){}},1000)});
 }
 function leaveNet(msg){
-  const n=net;net=null;
+  const n=net;net=null;stopTicker();
   if(n){try{n.conn&&n.conn.close()}catch(e){}for(const c of n.conns||[])try{c&&c.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
   mode=null;state='menu';lobby.hidden=true;$('lstart').hidden=true;over.hidden=true;menu.hidden=false;setupPlayers(2);balls=[];
   if(msg)$('nnote').textContent=msg;
