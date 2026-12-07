@@ -43,7 +43,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offse
 .wide{width:100%}
 .net{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
 .net h3{margin:0 0 8px;font-size:15px}
-.nrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px}
+.nrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.nrow2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 input{font:700 16px "Noto Sans KR",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;text-align:center;text-transform:uppercase;letter-spacing:3px}
 .note{font-size:13px!important;margin:8px 0 0!important}
 .code{font:400 52px/1 "Black Han Sans",sans-serif;letter-spacing:8px;margin:6px 0 14px;color:var(--blue)}
@@ -63,12 +63,13 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;borde
     <canvas id="c"></canvas>
     <div class="ov" id="menu"><div class="panel">
       <h2>튕김 피구</h2>
-      <p>공은 벽에 맞으면 튕깁니다. 내 진영으로 튕겨 와도 받아치지 못하면 아웃. 공이 링 안에 들어올 때 반격 키! 안쪽 노란 링에서 치면 PERFECT. 피하기만 하면 점점 느려지고, 30초마다 공이 하나씩 늘어나요.</p>
+      <p>공은 벽에 맞으면 튕깁니다. 내 진영으로 튕겨 와도 받아치지 못하면 아웃. 공이 링 안에 들어올 때 반격 키! 안쪽 노란 링에서 치면 PERFECT. 피하기만 하면 점점 느려지고, 5초마다 공이 하나씩 늘어나요.</p>
       <div class="btns"><button data-d="easy">CPU 쉬움</button><button data-d="normal">CPU 보통</button><button data-d="hard">CPU 어려움</button></div>
       <button class="alt wide" data-d="2p">2인 플레이 (한 키보드)</button>
       <div class="net">
         <h3>온라인 대전</h3>
-        <div class="nrow"><button id="mk" disabled>방 만들기</button><input id="cin" maxlength="4" placeholder="코드" autocomplete="off" aria-label="방 코드"><button class="alt" id="jn" disabled>참가</button></div>
+        <div class="nrow2"><button id="mk" disabled>1:1 방 만들기</button><button id="mk4" disabled>2:2 방 만들기</button></div>
+        <div class="nrow"><input id="cin" maxlength="4" placeholder="코드 4자리" autocomplete="off" aria-label="방 코드"><button class="alt" id="jn" disabled>참가</button></div>
         <p class="note" id="nnote">온라인 연결 확인 중…</p>
       </div>
     </div></div>
@@ -86,47 +87,64 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;borde
   <div class="keys">
     <div class="k"><b style="color:var(--blue)">블루 (왼쪽)</b>이동 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 던지기/반격 <kbd>Space</kbd><br>CPU·온라인에선 방향키·<kbd>Enter</kbd>도 사용 가능</div>
     <div class="k"><b style="color:var(--red)">레드 (오른쪽)</b>이동 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> · 던지기/반격 <kbd>Enter</kbd><br>공을 든 채 위/아래를 누르고 던지면 각도 조절</div>
-    <div class="k"><b>온라인</b>방을 만든 사람이 블루, 코드로 들어온 사람이 레드. 친구에게 이 페이지 주소와 코드를 보내면 돼요. 일부 회사·학교 네트워크에선 연결이 막힐 수 있어요. <kbd>Esc</kbd> 메뉴</div>
+    <div class="k"><b>온라인</b>방장이 1:1 또는 2:2 방을 만들고 코드를 알려주면, 친구들이 같은 주소에서 코드로 참가해요. 인원이 다 모이면 자동 시작. 온라인에선 각자 WASD/방향키 + Space/Enter. <kbd>Esc</kbd> 메뉴</div>
+    <div class="k"><b>2:2 규칙</b>블루1·블루2 vs 레드1·레드2. <b style="display:inline;color:#e5484d">팀킬 있음</b> — 같은 편 공에 맞아도 아웃. 아웃되면 20초 뒤 부활(부활 직후 1.5초 무적). 한 팀 두 명이 동시에 아웃 상태가 되면 상대 팀 1점. 5점 선승.</div>
     <div class="k"><b>회피 패널티</b>링 안에 들어온 공을 반격하지 않고 흘려보내면 <b style="display:inline;color:#e5484d">회피</b> — 이동속도 15% 감소(최대 4번, 최저 40%, 발밑 빨간 점). 반격하면 15% 회복, PERFECT면 완전 회복. 헛스윙하면 0.45초 반격 불가.</div>
     <div class="k"><b>에너지</b>반격 키를 누를 때마다(성공·헛스윙 모두) 에너지 40 소모, 초당 22 회복. 발밑 초록 바가 흰 선보다 짧으면(회색) 휘두를 수 없어요. 반격 성공 후에도 0.25초 쿨타임, 헛스윙은 0.45초.</div>
-    <div class="k"><b>공 추가</b>라운드가 30초 지날 때마다 가운데에서 공이 하나씩 추가돼요(최대 5개). 추가 3초 전부터 카운트다운 경고가 뜨고, 1.2초 동안 노란 링이 깜빡이며 날아갈 방향을 미리 보여줘요. 반격 키는 링 안에서 가장 가까운 공을 받아쳐요.</div>
+    <div class="k"><b>공 추가</b>라운드가 5초 지날 때마다 가운데에서 공이 하나씩 추가돼요(최대 5개). 추가 3초 전부터 카운트다운 경고가 뜨고, 1.2초 동안 노란 링이 깜빡이며 날아갈 방향을 미리 보여줘요. 반격 키는 링 안에서 가장 가까운 공을 받아쳐요.</div>
   </div>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 {
+/* ▼▼▼ 중계(TURN) 서버 설정 — 아래 TURN_PASS 따옴표 안에 metered.ca 비밀번호(PASSWORD)만 넣으세요 ▼▼▼ */
+const TURN_USER = '4c22ea4eb0efa3034b2b18bf';
+const TURN_PASS = '6RcM/jZQLzuWMb45';
+/* ▲▲▲ 여기까지 ▲▲▲ */
+const ICE_SERVERS = TURN_PASS ? [
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'turn:global.relay.metered.ca:80',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turn:global.relay.metered.ca:443',username:TURN_USER,credential:TURN_PASS},
+  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:TURN_USER,credential:TURN_PASS}
+] : [];
+const PEER_OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}].concat(ICE_SERVERS)}};
+const PFX='tbdodge-v2-';
+
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 const menu=$('menu'),over=$('over'),lobby=$('lobby'),ovt=$('ovt'),ovs=$('ovs'),again=$('again'),s0=$('s0'),s1=$('s1'),info=$('info');
-const W=1000,H=560,PR=22,BR=10,PS=300,BASE=520,MAX=1750,RANGE=50,PERF=20,CD=.45,WIN=5,SPAWN=30,MAXB=5,WARN=1.2,EMAX=100,ECOST=40,EREG=22,SWCD=.25;
-let cdTick=0;
+const W=1000,H=560,PR=22,BR=10,PS=300,BASE=520,MAX=1750,RANGE=50,PERF=20,CD=.45,WIN=5,SPAWN=5,MAXB=5,WARN=1.2,EMAX=100,ECOST=40,EREG=22,SWCD=.25,RESP=20,RGRACE=1.5;
 const dpr=Math.min(2,window.devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;ctx.scale(dpr,dpr);
-const COL=['#2f6fe4','#e5484d'],NAME=['블루','레드'],START=[W*.15,W*.85];
+const COL=['#2f6fe4','#e5484d'],DARK=['#1c4aa8','#a8262b'],ALT=['#5aa2ff','#ff8a6b'],TN=['블루','레드'];
 const bcol=b=>b.last<0?'#ffd23f':COL[b.last];
-let mode=null,state='menu',score=[0,0],rally=0,shake=0,hitstop=0,outT=0,outV=0,parts=[],texts=[],roundT=0,nextId=1;
-let balls=[];
+let mode=null,state='menu',score=[0,0],rally=0,shake=0,hitstop=0,outT=0,outV=0,parts=[],texts=[],roundT=0,nextId=1,cdTick=0;
+let balls=[],P=[],NP=2;
 let net=null,game=0,rd=0,rSeq=0,myR=null,myBalls={};
 const keys={};
-const mk=s=>({side:s,x:START[s],y:H/2,cd:0,flash:0,grace:0,hold:0,dg:0,en:EMAX,nt:0,inR:{},ai:{off:30,key:'',ty:H/2,wait:1,aim:0}});
-const P=[mk(0),mk(1)];
-const newBall=id=>({id,x:W/2,y:H/2,vx:0,vy:0,holder:null,seq:0,ns:0,last:-1,warn:0,trail:[]});
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const num=(v,d)=>typeof v==='number'&&Number.isFinite(v)?v:d;
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const now=()=>performance.now();
 const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
 const DG=.15,DGMAX=4,spd=p=>Math.max(.4,1-DG*p.dg);
 const DIFF={easy:{m:24,sd:22,mv:.55},normal:{m:28,sd:12,mv:.8},hard:{m:30,sd:6,mv:1}};
+const newBall=id=>({id,x:W/2,y:H/2,vx:0,vy:0,holder:null,seq:0,ns:0,last:-1,warn:0,trail:[]});
 const flying=b=>!b.holder&&b.warn<=0;
 const approaching=(p,b)=>(p.x-b.x)*b.vx+(p.y-b.y)*b.vy>0;
 const mine=i=>mode!=='net'||(net&&i===net.me);
+const pname=p=>NP===2?TN[p.side]:TN[p.side]+(p.idx<2?'1':'2');
+function homeXY(p){return[p.side?W*.85:W*.15,NP===2?H/2:(p.idx<2?H*.3:H*.7)]}
+function mkP(i){return{idx:i,side:i%2,x:0,y:H/2,cd:0,flash:0,grace:0,hold:0,dg:0,en:EMAX,nt:0,inR:{},alive:true,rT:0,ai:{off:30,key:'',ty:H/2,wait:1,aim:0}}}
+function setupPlayers(n){NP=n;P=[];for(let i=0;i<n;i++)P.push(mkP(i));P.forEach(resetP)}
+function resetP(p){[p.x,p.y]=homeXY(p);p.cd=0;p.flash=0;p.grace=0;p.hold=0;p.dg=0;p.en=EMAX;p.nt=0;p.inR={};p.alive=true;p.rT=0;p.ai.wait=rnd(.6,1.5);p.ai.ty=p.y}
+function target(p){let best=null,bd=1e9;for(const q of P){if(q.side===p.side||!q.alive)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;best=q}}return best||{x:p.side?W*.15:W*.85,y:H/2}}
 
 let AC=null;
 function beep(f,d=.07,t='square',v=.05){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 
-function start(m){mode=m;score=[0,0];menu.hidden=true;over.hidden=true;resetRound(Math.random()<.5?0:1);state='play'}
-function resetP(p){p.x=START[p.side];p.y=H/2;p.cd=0;p.flash=0;p.grace=0;p.hold=0;p.dg=0;p.en=EMAX;p.nt=0;p.inR={};p.ai.wait=rnd(.6,1.5);p.ai.ty=H/2}
-function placeAll(){P.forEach(resetP)}
-function resetRound(server){placeAll();balls=[newBall(0)];balls[0].holder=P[server];rally=0;roundT=0;nextId=1;cdTick=0}
+function start(m){mode=m;score=[0,0];menu.hidden=true;over.hidden=true;setupPlayers(2);resetRound(Math.random()<.5?0:1);state='play'}
+function resetRound(server){P.forEach(resetP);balls=[newBall(0)];balls[0].holder=P[server];rally=0;roundT=0;nextId=1;cdTick=0}
 const meIdx=()=>mode==='net'&&net?net.me:0;
 function inputDir(i){
   if(mode==='2p'&&i===1)return[(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0)];
@@ -140,19 +158,18 @@ function aimAng(p,o,dy,spread){
   let rel=Math.atan2(Math.sin(a-base),Math.cos(a-base));rel=cl(rel,-.95,.95);return base+rel;
 }
 function throwBall(p,b,dy){
-  const o=P[1-p.side],a=aimAng(p,o,dy,.35);
+  const a=aimAng(p,target(p),dy,.35);
   b.vx=Math.cos(a)*BASE;b.vy=Math.sin(a)*BASE;b.holder=null;b.seq++;b.last=p.side;b.trail=[];
-  p.grace=.25;p.hold=0;beep(330,.06);
-  if(mode==='net')authorBall(b,0,0);
+  p.grace=Math.max(p.grace,.25);p.hold=0;beep(330,.06);
+  if(mode==='net')authorBall(b,p,0,0);
 }
 function act(i){
-  if(state!=='play')return;const p=P[i];
+  if(state!=='play')return;const p=P[i];if(!p||!p.alive)return;
   const hb=balls.find(b=>b.holder===p);
   if(hb){throwBall(p,hb,inputDir(i)[1]);return}
   if(p.cd>0)return;
-  if(p.en<ECOST){if(p.nt<=0){p.nt=.6;texts.push({x:p.x,y:p.y-44,t:'에너지 부족!',c:'#bbb',life:.6,s:16});if(mine(i)&&!(DIFF[mode]&&i===1))beep(100,.05,'sawtooth',.03)}return}
-  p.en-=ECOST;
-  p.flash=.15;
+  if(p.en<ECOST){if(p.nt<=0){p.nt=.6;texts.push({x:p.x,y:p.y-44,t:'에너지 부족!',c:'#bbb',life:.6,s:16});if(!(DIFF[mode]&&i===1))beep(100,.05,'sawtooth',.03)}return}
+  p.en-=ECOST;p.flash=.15;
   let best=null,bd=1e9;
   for(const b of balls){if(!flying(b)||!approaching(p,b))continue;const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<=PR+BR+RANGE&&d<bd){bd=d;best=b}}
   if(best)parry(p,best,bd,i);else{p.cd=CD;beep(120,.08,'sawtooth',.03)}
@@ -164,33 +181,36 @@ function parryFx(p,b,perfect){
   beep(perfect?880:560,perfect?.12:.07,'square',perfect?.07:.05);
 }
 function parry(p,b,d,i){
-  const perfect=d<=PR+BR+PERF,o=P[1-p.side];
+  const perfect=d<=PR+BR+PERF,o=target(p);
   const sp=Math.min(MAX,Math.hypot(b.vx,b.vy)*(perfect?1.3:1.12)+30);
-  const dy=DIFF[mode]&&p.side===1?p.ai.aim||0:inputDir(i)[1];
+  const dy=DIFF[mode]&&i===1?p.ai.aim||0:inputDir(i)[1];
   const a=perfect?aimAng(p,o,0,0):aimAng(p,o,dy,.4)+rnd(-.12,.12);
   b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;
   if(d<PR+BR+2){b.x=p.x+Math.cos(a)*(PR+BR+2);b.y=p.y+Math.sin(a)*(PR+BR+2)}
-  b.seq++;b.last=p.side;p.grace=.15;p.cd=Math.max(p.cd,SWCD);rally++;delete p.inR[b.id];
+  b.seq++;b.last=p.side;p.grace=Math.max(p.grace,.15);p.cd=Math.max(p.cd,SWCD);rally++;delete p.inR[b.id];
   if(p.dg>0){p.dg=perfect?0:p.dg-1;texts.push({x:p.x,y:p.y-66,t:perfect?'속도 완전 회복!':'속도 +15%',c:'#7dffb0',life:.9,s:16})}
   if(mode!=='net')hitstop=perfect?.09:.03;
   parryFx(p,b,perfect);
-  if(mode==='net')authorBall(b,1,perfect?1:0);
+  if(mode==='net')authorBall(b,p,1,perfect?1:0);
 }
 function burst(x,y,c,n,s){for(let k=0;k<n;k++){const a=rnd(0,7),v=rnd(.3,1)*s;parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.3,.6),c})}}
-function killFx(p){
-  shake=14;burst(p.x,p.y,COL[p.side],34,380);
-  texts.push({x:W/2,y:H/2,t:NAME[p.side]+' 아웃!',c:'#fff',life:1.4,s:44});
-  beep(150,.35,'sawtooth',.08);for(const b of balls){b.vx*=.2;b.vy*=.2}
+function killFx(p,big){
+  shake=big?14:9;burst(p.x,p.y,COL[p.side],big?34:24,big?380:300);
+  texts.push(big?{x:W/2,y:H/2,t:pname(p)+' 아웃!',c:'#fff',life:1.4,s:44}:{x:p.x,y:p.y-30,t:pname(p)+' 아웃! (20초 뒤 부활)',c:'#fff',life:1.6,s:20});
+  beep(150,.35,'sawtooth',.08);
+  if(big)for(const b of balls){b.vx*=.2;b.vy*=.2}
 }
 function kill(p){
-  outV=p.side;state='out';outT=1.5;score[1-p.side]++;killFx(p);
-  if(mode==='net')authorRound({k:'out',v:p.side});
+  if(mode!=='net'){outV=p.side;state='out';outT=1.5;score[1-p.side]++;killFx(p,true);return}
+  const hb=balls.find(b=>b.holder===p);if(hb)throwBall(p,hb,0);
+  for(const b of balls)delete p.inR[b.id];
+  p.alive=false;p.rT=RESP;killFx(p,NP===2);netSend();
 }
 function spawnBall(){
   const b=newBall(nextId++),toward=Math.random()<.5?0:1,base=toward?0:Math.PI,a=base+rnd(.25,.6)*(Math.random()<.5?-1:1);
   b.y=rnd(90,H-90);b.vx=Math.cos(a)*BASE*.9;b.vy=Math.sin(a)*BASE*.9;b.warn=WARN;balls.push(b);
   texts.push({x:W/2,y:46,t:'공 추가! ('+balls.length+'개)',c:'#ffd23f',life:1.4,s:26});beep(660,.1,'triangle',.06);
-  if(mode==='net')authorBall(b,0,0);
+  if(mode==='net')authorBall(b,null,0,0);
 }
 function ai(p,dt){
   const a=p.ai,df=DIFF[mode];let mx=0,my=0;
@@ -205,7 +225,7 @@ function ai(p,dt){
     if(a.key!==key){a.key=key;const sp=Math.hypot(th.vx,th.vy),k=1+(sp-BASE)/1400+(balls.length-1)*.15;
       a.off=cl(df.m+gauss()*df.sd*k,-10,72);a.aim=[-1,0,1][Math.floor(rnd(0,3))]}
     if(Math.abs(th.y-p.y)>6)my=Math.sign(th.y-p.y)*df.mv;
-    if(td<=PR+BR+a.off&&p.cd<=0)act(1);
+    if(td<=PR+BR+a.off&&p.cd<=0)act(p.idx);
   }else{if(Math.abs(p.y-a.ty)<8)a.ty=rnd(PR+40,H-PR-40);my=Math.sign(a.ty-p.y)*.5;mx=Math.sign(W*.82-p.x)*.4}
   return[mx,my];
 }
@@ -227,9 +247,13 @@ function update(dt){
   if(hitstop>0){hitstop-=dt;return}
   P.forEach((p,i)=>{
     if(!mine(i))return;
+    if(!p.alive){
+      if(state==='play'){p.rT-=dt;if(p.rT<=0){resetP(p);p.grace=RGRACE;texts.push({x:p.x,y:p.y-40,t:'부활!',c:'#7dffb0',life:1,s:22});beep(700,.12,'triangle',.06);if(mode==='net')netSend()}}
+      return;
+    }
     const [mx,my]=(i===1&&DIFF[mode])?ai(p,dt):inputDir(i),l=Math.hypot(mx,my)||1,f=Math.min(1,Math.hypot(mx,my));
     p.x+=mx/l*f*PS*spd(p)*dt;p.y+=my/l*f*PS*spd(p)*dt;
-    const lo=i?W/2+PR+6:PR,hi=i?W-PR:W/2-PR-6;p.x=cl(p.x,lo,hi);p.y=cl(p.y,PR,H-PR);
+    const lo=p.side?W/2+PR+6:PR,hi=p.side?W-PR:W/2-PR-6;p.x=cl(p.x,lo,hi);p.y=cl(p.y,PR,H-PR);
     p.cd=Math.max(0,p.cd-dt);p.flash=Math.max(0,p.flash-dt);p.grace=Math.max(0,p.grace-dt);p.en=Math.min(EMAX,p.en+EREG*dt);p.nt=Math.max(0,p.nt-dt);
   });
   if(state!=='play')return;
@@ -238,45 +262,52 @@ function update(dt){
   if((mode!=='net'||net.me===0)&&balls.length<MAXB&&roundT>=SPAWN*balls.length)spawnBall();
   for(const b of balls){
     if(b.holder){const p=b.holder,dir=p.side?-1:1;b.x=p.x+dir*(PR+BR+2);b.y=p.y;for(const q of P)delete q.inR[b.id];
-      if(mine(p.side)){p.hold+=dt;if(p.hold>3)throwBall(p,b,0)}continue}
+      if(mine(p.idx)){p.hold+=dt;if(p.hold>3)throwBall(p,b,0)}continue}
     if(b.warn>0){b.warn-=dt;if(b.warn<=0){b.seq++;beep(440,.05,'triangle',.04)}continue}
     const sp=Math.hypot(b.vx,b.vy),n=Math.max(1,Math.ceil(sp*dt/6));
     for(let s=0;s<n;s++){
       b.x+=b.vx*dt/n;b.y+=b.vy*dt/n;
       if(walls(b)){b.seq++;burst(b.x,b.y,'#fff6',5,140);beep(220,.03,'triangle',.03)}
       for(const p of P){
-        if(!mine(p.side))continue;
-        if(p.grace<=0&&Math.hypot(p.x-b.x,p.y-b.y)<PR+BR){kill(p);return}
+        if(!mine(p.idx)||!p.alive)continue;
+        if(p.grace<=0&&Math.hypot(p.x-b.x,p.y-b.y)<PR+BR){kill(p);if(state!=='play')return}
       }
     }
     b.trail.push({x:b.x,y:b.y});if(b.trail.length>14)b.trail.shift();
     for(const p of P){
-      if(!mine(p.side))continue;
+      if(!mine(p.idx)||!p.alive)continue;
       const d=Math.hypot(p.x-b.x,p.y-b.y);
       if(d<=PR+BR+RANGE){if(approaching(p,b))p.inR[b.id]=true}
       else if(p.inR[b.id]){delete p.inR[b.id];if(p.dg<DGMAX)p.dg++;
         texts.push({x:p.x,y:p.y-44,t:p.dg>=DGMAX?'회피! 속도 최저':'회피! 속도 -15%',c:'#ff9b9b',life:.9,s:18});beep(180,.06,'triangle',.04)}
     }
   }
+  if(mode==='net'&&net.me===0&&net.started){
+    for(const t of[0,1]){const team=P.filter(q=>q.side===t);
+      if(team.length&&team.every(q=>!q.alive)){score[1-t]++;authorRound({k:'out',v:t});break}}
+  }
 }
 function roundEnd(){
   if(Math.max(...score)>=WIN){endGame();return}
   if(mode!=='net'){resetRound(outV);state='play';return}
-  if(outV===net.me)authorRound({k:'hold',h:net.me});
+  if(net.me===0){const c=P.filter(q=>q.side===outV);authorRound({k:'hold',h:c[Math.floor(Math.random()*c.length)].idx})}
   else{state='wait';balls=[];resetP(P[net.me])}
 }
 function endGame(){state='over';const w=score[0]>score[1]?0:1;
-  let t=NAME[w]+' 승리!';
+  let t=TN[w]+(NP===4?'팀':'')+' 승리!';
   if(DIFF[mode]&&w===1)t='CPU '+t;
-  if(mode==='net')t=(w===net.me?'승리! ':'패배… ')+'('+NAME[w]+' 승)';
+  if(mode==='net')t=(P[net.me].side===w?'승리! ':'패배… ')+'('+TN[w]+(NP===4?'팀':'')+' 승)';
   ovt.textContent=t;ovt.style.color=COL[w];
-  ovs.textContent=score[0]+' : '+score[1];over.hidden=false;again.focus()}
+  ovs.textContent=score[0]+' : '+score[1];over.hidden=false;
+  const host=mode!=='net'||net.me===0;again.disabled=!host;again.textContent=host?'다시 하기':'방장이 다시 시작해요';
+  if(host)again.focus();
+}
 
-/* ---------- 온라인 ---------- */
+/* ---------- 온라인 (방장 중계 방식) ---------- */
 const r1=v=>Math.round(v*10)/10;
 function authorRound(e){
-  e.s=rSeq+1;e.g=game;e.sc=[score[0],score[1]];e.rd=e.k==='hold'?rd+1:rd;
-  myR=e;applyR(e,true);
+  e.s=rSeq+1;e.g=game;e.sc=[score[0],score[1]];e.rd=e.k==='hold'?rd+1:rd;e.t=now();
+  myR=e;applyR(e,true);netSend();
 }
 function applyR(e,local){
   const g=num(e.g,0);if(g<game)return;
@@ -284,23 +315,26 @@ function applyR(e,local){
   if(g>game){game=g;over.hidden=true}
   if(Array.isArray(e.sc))score=[cl(num(e.sc[0],0)|0,0,WIN),cl(num(e.sc[1],0)|0,0,WIN)];
   if(e.k==='hold'){
-    const h=e.h===1?1:0;
+    const h=cl(num(e.h,0)|0,0,NP-1);
     rd=Math.max(rd,num(e.rd,rd+1)|0);
-    if(state!=='play')resetP(P[net.me]);
+    for(const q of P){q.alive=true;q.rT=0}
+    resetP(P[net.me]);
     balls=[newBall(0)];balls[0].holder=P[h];P[h].hold=0;myBalls={};
     rally=0;roundT=0;nextId=1;cdTick=0;state='play';over.hidden=true;
   }else if(e.k==='out'){
     outV=e.v===1?1:0;state='out';outT=1.5;
-    if(!local)killFx(P[outV]);
+    if(NP===4){texts.push({x:W/2,y:H/2,t:TN[outV]+'팀 전멸!',c:'#fff',life:1.4,s:44});shake=14;beep(150,.35,'sawtooth',.08)}
+    for(const b of balls){b.vx*=.2;b.vy*=.2}
   }
 }
-function authorBall(b,isParry,pf){
+function authorBall(b,p,isParry,pf){
   b.ns++;
-  myBalls[b.id]={id:b.id,s:b.ns,rd,g:game,x:r1(b.x),y:r1(b.y),vx:r1(b.vx),vy:r1(b.vy),l:b.last,p:isParry,pf,w:Math.round(b.warn*100)/100};
+  myBalls[b.id]={id:b.id,s:b.ns,rd,g:game,x:r1(b.x),y:r1(b.y),vx:r1(b.vx),vy:r1(b.vy),l:b.last,by:p?p.idx:-1,p:isParry,pf,w:Math.round(b.warn*100)/100,t:now()};
+  netSend();
 }
 function ff(b,t){const n=Math.ceil(t/.004);for(let i=0;i<n;i++){b.x+=b.vx*t/n;b.y+=b.vy*t/n;walls(b)}}
 function applyBall(st){
-  if(!st||typeof st!=='object'||num(st.g,-1)!==game||num(st.rd,-1)!==rd||state==='out')return;
+  if(!st||typeof st!=='object'||num(st.g,-1)!==game||num(st.rd,-1)!==rd||state!=='play')return;
   const id=num(st.id,-1)|0;if(id<0||id>=MAXB)return;
   let b=balls.find(x=>x.id===id);
   if(!b){if(balls.length>=MAXB)return;b=newBall(id);balls.push(b);
@@ -309,87 +343,129 @@ function applyBall(st){
   b.holder=null;b.x=cl(num(st.x,W/2),0,W);b.y=cl(num(st.y,H/2),0,H);
   b.vx=cl(num(st.vx,0),-MAX,MAX);b.vy=cl(num(st.vy,0),-MAX,MAX);
   b.last=st.l===0||st.l===1?st.l:-1;b.seq++;b.trail=[];
-  const lat=Math.min(.2,net.rtt/2000);b.warn=cl(num(st.w,0),0,2);
+  const lat=Math.min(.2,(net.me===0?80:net.rtt)/2000*(net.me===0?1:1.5));b.warn=cl(num(st.w,0),0,2);
   if(b.warn>0)b.warn=Math.max(0,b.warn-lat);else ff(b,lat);
-  if(st.p&&b.last>=0){rally++;parryFx(P[b.last],b,!!st.pf)}else if(b.last>=0)beep(330,.06);
+  const by=num(st.by,-1)|0,p=P[by];
+  if(st.p&&p){rally++;parryFx(p,b,!!st.pf)}else if(p)beep(330,.06);
+}
+function myPkt(){
+  const me=P[net.me],t=now();
+  return{t:'st',i:net.me,rd,x:Math.round(me.x),y:Math.round(me.y),cd:Math.round(me.cd*100)/100,fl:Math.round(me.flash*100)/100,dg:me.dg,en:Math.round(me.en),al:me.alive?1:0,rT:Math.ceil(me.rT),
+    R:myR&&t-myR.t<2000?myR:null,B:Object.values(myBalls).filter(x=>t-x.t<2000),pi:net.pi};
 }
 function netSend(){
-  const c=net.conn;if(!c||!c.open)return;const me=P[net.me];
-  try{c.send({role:net.me,x:Math.round(me.x),y:Math.round(me.y),cd:Math.round(me.cd*100)/100,fl:Math.round(me.flash*100)/100,dg:me.dg,en:Math.round(me.en),R:myR,B:Object.values(myBalls),pi:net.pi,po:net.po})}catch(e){}
+  if(!net||net.me<0)return;
+  const pk=myPkt();
+  if(net.me===0){
+    net.S[0]=pk;const po=net.S.map(s=>s?s.pi:0),all={t:'all',S:net.S,po,n:NP,c:net.conns.filter(Boolean).length+1};
+    for(const c of net.conns)if(c&&c.open)try{c.send(all)}catch(e){}
+  }else if(net.conn&&net.conn.open){try{net.conn.send(pk)}catch(e){}}
+}
+function lobbyText(){
+  if(!net)return;
+  if(net.me<0){$('lst').textContent='방에 들어가는 중…';return}
+  const have=net.me===0?net.conns.filter(Boolean).length+1:num(net.cnt,1);
+  const team=TN[net.me%2]+(NP===4?(net.me<2?'1':'2'):'');
+  $('lst').textContent=(net.me===0?'친구들에게 이 코드를 알려주세요. ':'')+`${NP===4?'2:2':'1:1'} 방 · 참가 ${have}/${NP}명 · 나는 ${team}. `+(have<NP?'모두 모이면 바로 시작해요.':'곧 시작해요!');
 }
 function netTick(dt){
-  const q=P[net.op];
-  net.sendT-=dt;if(net.sendT<=0){net.sendT=1/30;netSend()}
-  const pr=net.remote;
-  if(!pr||pr.role!==net.op){return}
-  if(net.had&&performance.now()-net.lastRx>5000){leaveNet('상대와 연결이 끊겼어요.');return}
-  if(!net.had){net.had=true;lobby.hidden=true;texts.push({x:W/2,y:H/2-40,t:'상대 입장!',c:'#fff',life:1.2,s:34});
-    if(net.me===0&&rSeq===0)authorRound({k:'hold',h:Math.random()<.5?0:1})}
-  const lo=net.op?W/2+PR+6:PR,hi=net.op?W-PR:W/2-PR-6;
-  const tx=cl(num(pr.x,q.x),lo,hi),ty=cl(num(pr.y,q.y),PR,H-PR),k=Math.min(1,dt*20);
-  q.x+=(tx-q.x)*k;q.y+=(ty-q.y)*k;q.cd=cl(num(pr.cd,0),0,CD);q.flash=cl(num(pr.fl,0),0,.15);q.dg=cl(num(pr.dg,0)|0,0,DGMAX);q.en=cl(num(pr.en,EMAX),0,EMAX);
-  if(pr.po===net.pi){const now=performance.now();net.rtt=net.rtt*.7+(now-net.piT)*.3;net.pi++;net.piT=now}
-  net.po=num(pr.pi,0);
-  if(net.seen===pr)return;net.seen=pr;
-  const R=pr.R;if(R&&typeof R==='object'&&num(R.s,0)>rSeq)applyR(R,false);
-  if(Array.isArray(pr.B))for(const st of pr.B.slice(0,MAXB))applyBall(st);
+  if(net.me<0)return;
+  net.sendT-=dt;if(net.sendT<=0){net.sendT=1/20;netSend()}
+  const t=now();
+  if(net.me===0){
+    for(let s=1;s<NP;s++)if(net.conns[s]&&net.started&&t-(net.lastRx[s]||t)>6000){leaveNet('참가자와 연결이 끊겼어요.');return}
+    if(!net.started&&state==='lobby'){
+      let ok=true;for(let s=1;s<NP;s++)if(!net.conns[s]||!net.S[s])ok=false;
+      if(ok){net.started=true;lobby.hidden=true;texts.push({x:W/2,y:H/2-40,t:'모두 입장!',c:'#fff',life:1.2,s:34});authorRound({k:'hold',h:Math.floor(Math.random()*NP)})}
+    }
+  }else{
+    if(net.started&&t-net.lastRx>6000){leaveNet('방장과 연결이 끊겼어요.');return}
+    if(net.po&&net.po[net.me]===net.pi){net.rtt=net.rtt*.7+(t-net.piT)*.3;net.pi++;net.piT=t}
+  }
+  const S=net.S;
+  for(let s=0;s<NP;s++){
+    if(s===net.me)continue;const pr=S[s];if(!pr||typeof pr!=='object')continue;const q=P[s];
+    const lo=q.side?W/2+PR+6:PR,hi=q.side?W-PR:W/2-PR-6;
+    const tx=cl(num(pr.x,q.x),lo,hi),ty=cl(num(pr.y,q.y),PR,H-PR),k=Math.min(1,dt*18);
+    const curRd=num(pr.rd,-1)===rd,al=curRd?pr.al!==0:true;
+    if(!q.alive&&al){q.x=tx;q.y=ty}else{q.x+=(tx-q.x)*k;q.y+=(ty-q.y)*k}
+    q.cd=cl(num(pr.cd,0),0,CD);q.flash=cl(num(pr.fl,0),0,.15);q.dg=cl(num(pr.dg,0)|0,0,DGMAX);q.en=cl(num(pr.en,EMAX),0,EMAX);
+    if(state==='play'&&curRd){
+      if(q.alive&&!al)killFx(q,NP===2);
+      if(!q.alive&&al){q.grace=RGRACE;texts.push({x:tx,y:ty-40,t:'부활!',c:'#7dffb0',life:1,s:22})}
+      q.alive=al;q.rT=cl(num(pr.rT,0),0,RESP);
+    }
+    q.grace=Math.max(0,q.grace-dt);
+    if(s===0&&pr.R&&typeof pr.R==='object'&&num(pr.R.s,0)>rSeq)applyR(pr.R,false);
+    if(Array.isArray(pr.B))for(const st of pr.B.slice(0,MAXB*2))applyBall(st);
+  }
 }
-const PFX='tbdodge-v1-';
-/* ▼▼▼ 중계(TURN) 서버 설정 — 아래 TURN_PASS 따옴표 안에 metered.ca 비밀번호(PASSWORD)만 넣으세요 ▼▼▼ */
-const TURN_USER = '4c22ea4eb0efa3034b2b18bf';
-const TURN_PASS = '6RcM/jZQLzuWMb45';
-/* ▲▲▲ 여기까지 ▲▲▲ */
-const ICE_SERVERS = TURN_PASS ? [
-  {urls:'stun:stun.relay.metered.ca:80'},
-  {urls:'turn:global.relay.metered.ca:80',username:TURN_USER,credential:TURN_PASS},
-  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:TURN_USER,credential:TURN_PASS},
-  {urls:'turn:global.relay.metered.ca:443',username:TURN_USER,credential:TURN_PASS},
-  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:TURN_USER,credential:TURN_PASS}
-] : [];
-const PEER_OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}].concat(Array.isArray(ICE_SERVERS)?ICE_SERVERS:[])}};
-function hookConn(c){
+function hookGuestSide(c){
   net.conn=c;
-  c.on('open',()=>{if(net&&net.conn===c){$('lst').textContent='연결됐어요! 곧 시작해요…';netSend()}});
-  c.on('data',d=>{if(net&&net.conn===c&&d&&typeof d==='object'&&!Array.isArray(d)){net.remote=d;net.lastRx=performance.now()}});
-  c.on('close',()=>{if(net&&net.conn===c)leaveNet('상대가 나갔어요.')});
+  c.on('open',()=>{if(net&&net.conn===c)$('lst').textContent='방장과 연결됐어요. 자리 받는 중…'});
+  c.on('data',d=>{
+    if(!net||net.conn!==c||!d||typeof d!=='object')return;
+    net.lastRx=now();
+    if(d.t==='hello'){const n=d.n===4?4:2,i=cl(num(d.i,1)|0,1,n-1);net.me=i;setupPlayers(n);state='lobby';lobbyText();netSend()}
+    else if(d.t==='full'){leaveNet('방이 가득 찼어요.')}
+    else if(d.t==='all'&&Array.isArray(d.S)){net.S=d.S.slice(0,NP);net.po=Array.isArray(d.po)?d.po:null;net.cnt=num(d.c,1);
+      if(!net.started&&net.S[0]&&net.S[0].R){net.started=true;lobby.hidden=true}
+      if(!net.started)lobbyText()}
+  });
+  c.on('close',()=>{if(net&&net.conn===c)leaveNet('방장과 연결이 끊겼어요.')});
   c.on('error',()=>{if(net&&net.conn===c)leaveNet('연결 오류가 났어요. 다시 시도해 주세요.')});
 }
-function joinNet(code,me){
+function hookHostSide(c){
+  c.on('open',()=>{
+    if(!net||net.me!==0){c.close();return}
+    let s=-1;for(let i=1;i<NP;i++)if(!net.conns[i]){s=i;break}
+    if(s<0||net.started){try{c.send({t:'full'})}catch(e){}setTimeout(()=>c.close(),500);return}
+    net.conns[s]=c;net.lastRx[s]=now();
+    c.send({t:'hello',i:s,n:NP});lobbyText();
+    c.on('data',d=>{if(!net||net.conns[s]!==c||!d||typeof d!=='object'||d.t!=='st')return;d.i=s;net.S[s]=d;net.lastRx[s]=now()});
+    c.on('close',()=>{if(!net||net.conns[s]!==c)return;
+      if(net.started)leaveNet(TN[s%2]+(NP===4?(s<2?'1':'2'):'')+' 참가자가 나갔어요.');
+      else{net.conns[s]=null;net.S[s]=null;lobbyText()}});
+  });
+}
+function createNet(n){
   if(typeof Peer!=='function'){$('nnote').textContent='온라인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';return}
+  const A='abcdefghjkmnpqrstuvwxyz23456789';let code='';for(let i=0;i<4;i++)code+=A[Math.floor(Math.random()*A.length)];
+  startNet(code,0,n);
+}
+function startNet(code,host,n){
   menu.hidden=true;over.hidden=true;lobby.hidden=false;
   $('lcode').textContent=code.toUpperCase();$('lst').textContent='서버에 연결 중…';
-  const peer=me===0?new Peer(PFX+code,PEER_OPT):new Peer(PEER_OPT);
-  net={peer,conn:null,remote:null,seen:null,lastRx:0,sendT:0,me,op:1-me,code,had:false,pi:1,piT:performance.now(),po:0,rtt:120};
-  const mine=net;
-  mode='net';score=[0,0];game=0;rd=0;rSeq=0;myR=null;myBalls={};rally=0;placeAll();balls=[];state='lobby';
+  const peer=host===0?new Peer(PFX+code,PEER_OPT):new Peer(PEER_OPT);
+  net={peer,conn:null,conns:[],S:[],lastRx:host===0?[]:0,sendT:0,me:host===0?0:-1,code,started:false,pi:1,piT:now(),po:null,rtt:150,cnt:1};
+  const mineNet=net;
+  mode='net';score=[0,0];game=0;rd=0;rSeq=0;myR=null;myBalls={};rally=0;balls=[];
+  setupPlayers(host===0?n:2);state='lobby';
   peer.on('open',()=>{
-    if(net!==mine)return;
-    if(me===0){$('lst').textContent='친구에게 이 코드를 알려주세요. 친구가 들어오면 바로 시작해요. 기다리는 동안 움직여 볼 수 있어요.'}
-    else{$('lst').textContent='방에 들어가는 중…';hookConn(peer.connect(PFX+code,{reliable:true}));
-      setTimeout(()=>{if(net===mine&&!mine.had)$('lst').textContent=(ICE_SERVERS.length?'아직 연결이 안 됐어요. 코드를 확인하고, 중계 서버 비밀번호(TURN_PASS)가 맞는지 확인해 주세요.':'직접 연결이 막힌 네트워크예요. 중계 서버 비밀번호(TURN_PASS)를 넣어야 연결돼요.')},15000)}
+    if(net!==mineNet)return;
+    if(host===0)lobbyText();
+    else{$('lst').textContent='방에 들어가는 중…';hookGuestSide(peer.connect(PFX+code,{reliable:true}));
+      setTimeout(()=>{if(net===mineNet&&net.me<0)$('lst').textContent=ICE_SERVERS.length?'아직 연결이 안 됐어요. 코드를 확인하고, 중계 서버 비밀번호(TURN_PASS)가 맞는지 확인해 주세요.':'직접 연결이 막힌 네트워크예요. 중계 서버 비밀번호(TURN_PASS)를 넣어야 연결돼요.'},15000)}
   });
-  peer.on('connection',c=>{
-    if(net!==mine||me!==0){c.close();return}
-    if(mine.conn&&mine.conn.open){c.on('open',()=>c.close());return}
-    hookConn(c);
-  });
+  peer.on('connection',c=>{if(net!==mineNet||host!==0){c.close();return}hookHostSide(c)});
   peer.on('error',e=>{
-    if(net!==mine)return;const t=e&&e.type;
+    if(net!==mineNet)return;const t=e&&e.type;
     const msg=t==='unavailable-id'?'이미 쓰이는 코드예요. 나가기 후 방을 다시 만들어 주세요.':t==='peer-unavailable'?'그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.':t==='network'||t==='server-error'||t==='socket-error'?'연결 서버에 접속하지 못했어요. 잠시 후 다시 시도해 주세요.':'연결 오류 ('+(t||'unknown')+')';
-    if(mine.had)leaveNet(msg);else $('lst').textContent=msg;
+    if(mineNet.started)leaveNet(msg);else $('lst').textContent=msg;
   });
 }
 function leaveNet(msg){
   const n=net;net=null;
-  if(n){try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
-  mode=null;state='menu';lobby.hidden=true;over.hidden=true;menu.hidden=false;
+  if(n){try{n.conn&&n.conn.close()}catch(e){}for(const c of n.conns||[])try{c&&c.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
+  mode=null;state='menu';lobby.hidden=true;over.hidden=true;menu.hidden=false;setupPlayers(2);balls=[];
   if(msg)$('nnote').textContent=msg;
 }
 function toMenu(){if(mode==='net')leaveNet();else{over.hidden=true;lobby.hidden=true;menu.hidden=false;state='menu'}}
-if(typeof Peer==='function'){$('mk').disabled=false;$('jn').disabled=false;$('nnote').textContent='방을 만들면 코드가 나와요. 친구는 같은 주소에 들어와 코드를 입력하면 돼요.'}
+if(typeof Peer==='function'){for(const id of['mk','mk4','jn'])$(id).disabled=false;$('nnote').textContent='방을 만들면 코드가 나와요. 친구는 같은 주소에 들어와 코드를 입력하면 돼요.'}
 else $('nnote').textContent='온라인 모듈을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.';
-$('mk').addEventListener('click',()=>{const A='abcdefghjkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<4;i++)c+=A[Math.floor(Math.random()*A.length)];joinNet(c,0)});
-function tryJoin(){const c=$('cin').value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){$('nnote').textContent='코드 4자리를 입력해 주세요.';return}$('cin').blur();joinNet(c,1)}
+$('mk').addEventListener('click',()=>createNet(2));
+$('mk4').addEventListener('click',()=>createNet(4));
+function tryJoin(){const c=$('cin').value.trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){$('nnote').textContent='코드 4자리를 입력해 주세요.';return}$('cin').blur();startNet(c,1,2)}
 $('jn').addEventListener('click',tryJoin);
 $('lcancel').addEventListener('click',()=>leaveNet());
 
@@ -404,21 +480,30 @@ function court(){
   ctx.beginPath();ctx.moveTo(W/2,6);ctx.lineTo(W/2,H-6);ctx.stroke();
   ctx.beginPath();ctx.arc(W/2,H/2,64,0,7);ctx.stroke();
 }
+function label(p,t,c){ctx.font='15px "Black Han Sans",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0007';ctx.strokeText(t,p.x,p.y-PR-14);ctx.fillStyle=c;ctx.fillText(t,p.x,p.y-PR-14)}
 function drawPlayer(p,i){
-  if(state==='out'&&outV===i)return;
-  if(mode==='net'&&state==='lobby'&&i===net.op&&!net.had)return;
+  if(mode==='net'&&net&&state==='lobby'&&i!==net.me&&!(net.S&&net.S[i]))return;
+  if(state==='out'&&NP===2&&outV===p.side)return;
+  if(!p.alive){
+    if(NP===2)return;
+    ctx.globalAlpha=.35;ctx.fillStyle=COL[p.side];ctx.beginPath();ctx.arc(p.x,p.y,PR,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.font='18px "Black Han Sans",sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.lineWidth=4;ctx.strokeStyle='#0008';
+    const t=String(Math.max(0,Math.ceil(p.rT)));ctx.strokeText(t,p.x,p.y+6);ctx.fillText(t,p.x,p.y+6);return;
+  }
   let near=null,nd=1e9,incoming=false;
   for(const b of balls){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<nd&&b.holder!==p){nd=d;near=b}if(flying(b)&&approaching(p,b))incoming=true}
+  if(p.grace>.3&&Math.floor(performance.now()/90)%2)ctx.globalAlpha=.45;
   ctx.setLineDash([5,7]);ctx.lineWidth=2;
   ctx.strokeStyle=p.cd>0?'rgba(60,60,60,.5)':incoming?'rgba(255,255,255,.75)':'rgba(255,255,255,.28)';
   ctx.beginPath();ctx.arc(p.x,p.y,PR+BR+RANGE,0,7);ctx.stroke();ctx.setLineDash([]);
   ctx.strokeStyle=incoming?'rgba(255,210,63,.85)':'rgba(255,210,63,.3)';ctx.beginPath();ctx.arc(p.x,p.y,PR+BR+PERF,0,7);ctx.stroke();
   ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(p.x+3,p.y+PR-2,PR*.95,PR*.4,0,0,7);ctx.fill();
-  const g=ctx.createRadialGradient(p.x-7,p.y-9,3,p.x,p.y,PR);g.addColorStop(0,'#fff8');g.addColorStop(.25,COL[i]);g.addColorStop(1,i?'#a8262b':'#1c4aa8');
+  const main=NP===4&&i>=2?ALT[p.side]:COL[p.side];
+  const g=ctx.createRadialGradient(p.x-7,p.y-9,3,p.x,p.y,PR);g.addColorStop(0,'#fff8');g.addColorStop(.25,main);g.addColorStop(1,DARK[p.side]);
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,PR,0,7);ctx.fill();
   ctx.strokeStyle=p.grace>0?'#fff':'rgba(255,255,255,.7)';ctx.lineWidth=2.5;ctx.stroke();
-  const a=near?Math.atan2(near.y-p.y,near.x-p.x):(i?Math.PI:0);
-  for(const s of[-1,1]){const ex=p.x+s*7+(i?-3:3),ey=p.y-5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,5.5,0,7);ctx.fill();
+  const a=near?Math.atan2(near.y-p.y,near.x-p.x):(p.side?Math.PI:0);
+  for(const s of[-1,1]){const ex=p.x+s*7+(p.side?-3:3),ey=p.y-5;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex,ey,5.5,0,7);ctx.fill();
     ctx.fillStyle='#111';ctx.beginPath();ctx.arc(ex+Math.cos(a)*2.4,ey+Math.sin(a)*2.4,2.6,0,7);ctx.fill()}
   if(p.dg>0){for(let k=0;k<DGMAX;k++){const x=p.x-(DGMAX-1)*6+k*12,y=p.y+PR+14;ctx.fillStyle=k<p.dg?'#ff5a5f':'rgba(255,255,255,.35)';ctx.beginPath();ctx.arc(x,y,4,0,7);ctx.fill();ctx.strokeStyle='#0006';ctx.lineWidth=1;ctx.stroke()}}
   {const bw=46,bx=p.x-bw/2,by=p.y+PR+(p.dg>0?24:12),ok=p.en>=ECOST;
@@ -429,49 +514,50 @@ function drawPlayer(p,i){
   if(p.flash>0){ctx.strokeStyle=`rgba(255,255,255,${p.flash/.15})`;ctx.lineWidth=5;ctx.beginPath();ctx.arc(p.x,p.y,PR+BR+RANGE*(1-p.flash/.15*.6),0,7);ctx.stroke()}
   if(p.cd>0){ctx.strokeStyle='rgba(40,40,40,.7)';ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,PR+6,-Math.PI/2,-Math.PI/2+p.cd/CD*Math.PI*2);ctx.stroke()}
   if(balls.some(b=>b.holder===p)&&mine(i)){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,PR+8,-Math.PI/2,-Math.PI/2+(1-p.hold/3)*Math.PI*2);ctx.stroke()}
-  if(mode==='net'&&i===net.me){ctx.font='16px "Black Han Sans",sans-serif';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#0007';ctx.strokeText('나',p.x,p.y-PR-14);ctx.fillStyle='#fff';ctx.fillText('나',p.x,p.y-PR-14)}
+  ctx.globalAlpha=1;
+  if(mode==='net'&&net){if(i===net.me)label(p,'나','#fff');else if(NP===4&&p.side===P[net.me].side)label(p,'팀원','#cfe3ff');else if(NP===4)label(p,pname(p),'#ffd9d9')}
 }
-function drawBall(b,now){
+function drawBall(b,t){
   if(b.warn>0){
-    const pulse=.5+.5*Math.sin(now/70);
+    const pulse=.5+.5*Math.sin(t/70);
     ctx.strokeStyle=`rgba(255,210,63,${.4+.5*pulse})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,BR+6+10*pulse,0,7);ctx.stroke();
     const a=Math.atan2(b.vy,b.vx);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x+Math.cos(a)*46,b.y+Math.sin(a)*46);ctx.stroke();
     ctx.globalAlpha=.6+.4*pulse;
   }
   const sp=Math.hypot(b.vx,b.vy),heat=b.warn>0?0:cl((sp-BASE)/(MAX-BASE),0,1);
-  b.trail.forEach((t,k)=>{const f=k/b.trail.length;ctx.fillStyle=`rgba(255,${Math.round(220-170*heat)},${Math.round(120-100*heat)},${f*.45})`;ctx.beginPath();ctx.arc(t.x,t.y,BR*f,0,7);ctx.fill()});
+  b.trail.forEach((q,k)=>{const f=k/b.trail.length;ctx.fillStyle=`rgba(255,${Math.round(220-170*heat)},${Math.round(120-100*heat)},${f*.45})`;ctx.beginPath();ctx.arc(q.x,q.y,BR*f,0,7);ctx.fill()});
   if(heat>.2){ctx.fillStyle=`rgba(255,120,40,${heat*.35})`;ctx.beginPath();ctx.arc(b.x,b.y,BR+8*heat,0,7);ctx.fill()}
   const bg=ctx.createRadialGradient(b.x-3,b.y-3,1,b.x,b.y,BR);bg.addColorStop(0,'#fff');bg.addColorStop(1,b.holder?'#f0e6d2':bcol(b));
   ctx.fillStyle=bg;ctx.beginPath();ctx.arc(b.x,b.y,BR,0,7);ctx.fill();ctx.strokeStyle='#0005';ctx.lineWidth=1.5;ctx.stroke();
   ctx.globalAlpha=1;
 }
-function draw(now){
+function draw(t){
   ctx.save();if(shake>0)ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
   court();
   P.forEach(drawPlayer);
-  for(const b of balls)drawBall(b,now);
+  for(const b of balls)drawBall(b,t);
   for(const q of parts){ctx.globalAlpha=Math.max(0,q.life*2);ctx.fillStyle=q.c;ctx.fillRect(q.x-2,q.y-2,4,4)}ctx.globalAlpha=1;
   if(state==='play'&&balls.length<MAXB){const rem=SPAWN*balls.length-roundT;
     if(rem>0&&rem<=3){const c=Math.ceil(rem),f=rem-Math.floor(rem),sc=1+.25*f;
       ctx.save();ctx.translate(W/2,92);ctx.scale(sc,sc);ctx.textAlign='center';ctx.font='30px "Black Han Sans",sans-serif';
       const msg=c+'초 후에 공이 하나 더 나옵니다!';ctx.lineWidth=6;ctx.strokeStyle='#000a';ctx.strokeText(msg,0,0);ctx.fillStyle='#ffd23f';ctx.fillText(msg,0,0);ctx.restore()}}
-  ctx.textAlign='center';for(const t of texts){ctx.globalAlpha=Math.min(1,t.life*2);ctx.font=`${t.s}px "Black Han Sans",sans-serif`;
-    ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(t.t,t.x,t.y);ctx.fillStyle=t.c;ctx.fillText(t.t,t.x,t.y)}ctx.globalAlpha=1;
+  ctx.textAlign='center';for(const q of texts){ctx.globalAlpha=Math.min(1,q.life*2);ctx.font=`${q.s}px "Black Han Sans",sans-serif`;
+    ctx.lineWidth=5;ctx.strokeStyle='#0008';ctx.strokeText(q.t,q.x,q.y);ctx.fillStyle=q.c;ctx.fillText(q.t,q.x,q.y)}ctx.globalAlpha=1;
   ctx.restore();
   s0.textContent=score[0];s1.textContent=score[1];
   let top=0;for(const b of balls)if(flying(b))top=Math.max(top,Math.hypot(b.vx,b.vy));
   let s=`랠리 ${rally} · 공 ${balls.length}개`;
   if(state==='play')s+=balls.length<MAXB?` · 다음 공 ${Math.max(0,Math.ceil(SPAWN*balls.length-roundT))}초`:' · 최대';
   s+=` · 최고 속도 ${Math.round(top/10)}`;
-  if(mode==='net'&&net)s+=` · 온라인(나: ${NAME[net.me]}) · 핑 ${net.had?Math.round(net.rtt)+'ms':'-'}`;
+  if(mode==='net'&&net&&net.me>=0)s+=` · ${NP===4?'2:2':'1:1'} 온라인(나: ${pname(P[net.me])}) · `+(net.me===0?'방장':'핑 '+Math.round(net.rtt)+'ms');
   info.textContent=s;
 }
 let last=performance.now();
-function loop(now){const dt=Math.min(.033,(now-last)/1000);last=now;update(dt);draw(now);requestAnimationFrame(loop)}
-resetRound(0);requestAnimationFrame(loop);
+function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;update(dt);draw(t);requestAnimationFrame(loop)}
+setupPlayers(2);resetRound(0);requestAnimationFrame(loop);
 
 menu.querySelectorAll('button[data-d]').forEach(b=>b.addEventListener('click',()=>{b.blur();start(b.dataset.d)}));
-again.addEventListener('click',()=>{again.blur();if(mode==='net'&&net){game++;score=[0,0];authorRound({k:'hold',h:Math.random()<.5?0:1})}else start(mode)});
+again.addEventListener('click',()=>{again.blur();if(mode==='net'&&net){if(net.me!==0)return;game++;score=[0,0];authorRound({k:'hold',h:Math.floor(Math.random()*NP)})}else start(mode)});
 $('tomenu').addEventListener('click',toMenu);
 const GAME=['Space','Enter','NumpadEnter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
