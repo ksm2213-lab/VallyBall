@@ -15,21 +15,23 @@
 :root{color-scheme:light dark;--bg:light-dark(#e7ebee,#111417);--ink:light-dark(#15181c,#eef1f4);--mut:light-dark(#5b636c,#9aa3ad);--card:light-dark(#fff,#1b2025);--line:light-dark(#d5dbe0,#2c333a);--blue:#2f6fe4;--red:#e5484d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html,body{height:100%;overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.wrap{max-width:1100px;margin:0 auto;padding:20px max(3vw,12px) 32px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
-h1{font:400 clamp(28px,4vw,40px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
+.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;max-width:1400px;margin:0 auto;padding:10px max(2vw,10px)}
+.top{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:400 clamp(22px,3vw,32px)/1.05 "Black Han Sans",sans-serif;margin:0;letter-spacing:.5px}
 .board{display:flex;align-items:center;gap:14px;font-weight:700;flex-wrap:wrap}
-.sc{font:400 34px/1 "Black Han Sans",sans-serif;min-width:1.2em;text-align:center}
+.sc{font:400 28px/1 "Black Han Sans",sans-serif;min-width:1.2em;text-align:center}
 .sc.b{color:var(--blue)}.sc.r{color:var(--red)}
 .meta{color:var(--mut);font-size:14px;white-space:nowrap}
-.court{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#c98f55}
-canvas{display:block;width:100%;aspect-ratio:1000/560}
+.area{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.court{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25);background:#c98f55;width:100%;aspect-ratio:1000/560}
+canvas{display:block;width:100%;height:100%}
 .ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.55);backdrop-filter:blur(2px);padding:12px;overflow:auto}
 .ov[hidden]{display:none}
 .panel{background:var(--card);color:var(--ink);border-radius:14px;padding:20px 22px;max-width:480px;width:100%;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.35);margin:auto}
@@ -47,9 +49,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd23f;outline-offse
 input{font:700 16px "Noto Sans KR",sans-serif;min-height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 10px;text-align:center;text-transform:uppercase;letter-spacing:3px}
 .note{font-size:13px!important;margin:8px 0 0!important}
 .code{font:400 52px/1 "Black Han Sans",sans-serif;letter-spacing:8px;margin:6px 0 14px;color:var(--blue)}
-.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:16px}
-.k{background:var(--card);border-radius:12px;padding:14px 16px;font-size:15px}
-.k b{display:block;margin-bottom:4px}
+.keys{flex:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;background:var(--card);border-radius:12px;padding:8px 14px;font-size:14px;color:var(--mut)}
+.keys span{white-space:nowrap}.keys b{color:var(--ink)}
 kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;border-radius:6px;background:light-dark(#eef1f4,#2a3037);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);font:700 13px system-ui;white-space:nowrap}
 @media(max-width:600px){.btns{grid-template-columns:1fr}.code{font-size:40px}}
 </style>
@@ -59,7 +60,7 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;borde
     <div class="board"><span class="sc b" id="s0">0</span><span class="meta">vs</span><span class="sc r" id="s1">0</span>
       <span class="meta" id="info">랠리 0 · 공 속도 0</span></div>
   </div>
-  <div class="court">
+  <div class="area" id="area"><div class="court" id="court">
     <canvas id="c"></canvas>
     <div class="ov" id="menu"><div class="panel">
       <h2>튕김 피구</h2>
@@ -84,16 +85,12 @@ kbd{display:inline-block;min-width:1.8em;text-align:center;padding:1px 6px;borde
       <h2 id="ovt">블루 승리!</h2><p id="ovs">5 : 3</p>
       <div class="btns" style="grid-template-columns:1fr 1fr"><button id="again">다시 하기</button><button class="ghost" id="tomenu">메뉴</button></div>
     </div></div>
-  </div>
+  </div></div>
   <div class="keys">
-    <div class="k"><b style="color:var(--blue)">블루 (왼쪽)</b>이동 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 던지기/반격 <kbd>Space</kbd><br>CPU·온라인에선 방향키·<kbd>Enter</kbd>도 사용 가능</div>
-    <div class="k"><b style="color:var(--red)">레드 (오른쪽)</b>이동 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> · 던지기/반격 <kbd>Enter</kbd><br>공을 든 채 위/아래를 누르고 던지면 각도 조절</div>
-    <div class="k"><b>온라인</b>방장이 1:1 또는 2:2 방을 만들고 코드를 알려주면, 친구들이 같은 주소에서 코드로 참가해요. 인원이 다 모이면 자동 시작. 온라인에선 각자 WASD/방향키 + Space/Enter. 키보드 전용이라 휴대폰으로는 플레이할 수 없어요. 게임 중 누가 나가도 남은 사람끼리 계속해요. <kbd>Esc</kbd> 메뉴</div>
-    <div class="k"><b>정타 · 필살 유도탄</b>공을 내 정면(머리 위 아래가 아닌 몸 한가운데 높이)에서 받아치면 <b style="display:inline;color:#c9a000">정타</b> — 머리 위 노란 게이지 1칸. 위·아래로 비껴 치면 안 차요. 5칸 다 차면(보라색으로 빛남) 다음 반격이나 던지기가 <b style="display:inline;color:#a84ee0">필살 유도탄</b>: 아주 빠르게 가장 가까운 상대를 1.6초간 쫓아가요. 벽에 맞거나 받아치면 유도가 풀려요.</div>
-    <div class="k"><b>2:2 규칙</b>블루1·블루2 vs 레드1·레드2. <b style="display:inline;color:#e5484d">팀킬 있음</b> — 같은 편 공에 맞아도 아웃. 아웃되면 20초 뒤 부활(부활 직후 1.5초 무적). 한 팀 두 명이 동시에 아웃 상태가 되면 상대 팀 1점. 5점 선승. 4명이 안 모여도 방장이 [지금 시작]을 누르면 1:2, 1:1로도 시작할 수 있어요.</div>
-    <div class="k"><b>회피 패널티</b>링 안에 들어온 공을 반격하지 않고 흘려보내면 <b style="display:inline;color:#e5484d">회피</b> — 이동속도 15% 감소(최대 4번, 최저 40%, 발밑 빨간 점). 반격하면 15% 회복, PERFECT면 완전 회복. 헛스윙하면 0.45초 반격 불가.</div>
-    <div class="k"><b>에너지</b>반격 키를 누를 때마다(성공·헛스윙 모두) 에너지 40 소모, 초당 22 회복. 발밑 초록 바가 흰 선보다 짧으면(회색) 휘두를 수 없어요. 반격 성공 후에도 0.25초 쿨타임, 헛스윙은 0.45초.</div>
-    <div class="k"><b>공 추가</b>라운드가 5초 지날 때마다 가운데에서 공이 하나씩 추가돼요(최대 5개). 추가 3초 전부터 카운트다운 경고가 뜨고, 1.2초 동안 노란 링이 깜빡이며 날아갈 방향을 미리 보여줘요. 반격 키는 링 안에서 가장 가까운 공을 받아쳐요.</div>
+    <span><b>이동</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 또는 <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd></span>
+    <span><b>던지기·반격</b> <kbd>Space</kbd> 또는 <kbd>Enter</kbd></span>
+    <span><b>한 키보드 2인</b> 블루 WASD+<kbd>Space</kbd> · 레드 방향키+<kbd>Enter</kbd></span>
+    <span><kbd>Esc</kbd> 메뉴</span>
   </div>
 </div>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -615,6 +612,9 @@ function draw(t){
   if(mode==='net'&&net&&net.me>=0)s+=` · ${NP===4?'2:2':'1:1'} 온라인(나: ${pname(P[net.me])}) · `+(net.me===0?'방장':'핑 '+Math.round(net.rtt)+'ms');
   info.textContent=s;
 }
+{const area=$('area'),court=$('court');
+  const fit=()=>{const w=area.clientWidth,h=area.clientHeight,r=1000/560;let cw=w,ch=w/r;if(ch>h){ch=h;cw=h*r}court.style.width=Math.floor(cw)+'px';court.style.height=Math.floor(ch)+'px'};
+  new ResizeObserver(fit).observe(area);addEventListener('resize',fit);fit()}
 let last=performance.now();
 function loop(t){const dt=Math.min(.033,(t-last)/1000);last=t;update(dt);draw(t);requestAnimationFrame(loop)}
 setupPlayers(2);resetRound(0);requestAnimationFrame(loop);
@@ -625,7 +625,8 @@ $('tomenu').addEventListener('click',toMenu);
 const GAME=['Space','Enter','NumpadEnter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT'){if(e.key==='Enter')tryJoin();return}
-  if((state==='play'||state==='wait'||state==='lobby')&&GAME.includes(e.code))e.preventDefault();
+  const onBtn=e.target&&e.target.tagName==='BUTTON'&&e.target.offsetParent!==null;
+  if(GAME.includes(e.code)||e.code==='PageDown'||e.code==='PageUp'){if(onBtn&&(e.code==='Space'||e.code==='Enter'))return;e.preventDefault()}
   if(e.code==='Escape'){toMenu();return}
   keys[e.code]=true;if(e.repeat)return;
   const enter=e.code==='Enter'||e.code==='NumpadEnter';
